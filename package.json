@@ -1,0 +1,23 @@
+{
+  "name": "assignment",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check",
+    "prompt-chaining": "bun run src/prompt-chaining.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^7"
+  },
+  "dependencies": {
+    "@anvia/core": "^1.27.1",
+    "@anvia/openai": "^1.5.0",
+    "@anvia/studio": "^1.9.1",
+    "@duckdb/node-api": "^2.0.1-r.1",
+    "zod": "^4.6.7"
+  }
+}

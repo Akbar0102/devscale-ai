@@ -1,6 +1,14 @@
 import { Agent } from "@anvia/core";
 import { getModel } from "./models";
-import { getWeather } from "./tools";
+import { getWeatherTool, type User } from "./tools";
+
+const dbUser: User = {
+  id: "1",
+  email: "hello@anvia.dev",
+  role: "member",
+};
+
+const getWeather = getWeatherTool(dbUser);
 
 const agent = new Agent({
   id: "my-assistant",

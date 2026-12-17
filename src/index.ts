@@ -1,34 +1,17 @@
-import { Pipeline } from "@anvia/core/pipeline";
-import z from "zod";
-import { Studio } from "@anvia/studio";
+import { Agent } from "@anvia/core";
+import { getModel } from "./models";
+import { getWeather } from "./tools";
 
-const pipelineInputSchema = z.object({
-  idea: z.string().min(1),
+const agent = new Agent({
+  id: "my-assistant",
+  model: getModel(),
+  instructions: "You are a helpful assistant",
+  maxTurns: 10,
+  tools: [getWeather],
 });
 
-const myPipeline = new Pipeline({
-  id: "my-pipeline",
-  inputSchema: pipelineInputSchema,
-})
-  .step({
-    id: "convert-uppercase",
-    run: (ctx) => {
-      return ctx.input.idea.toUpperCase();
-    },
-  })
-  .step({
-    id: "convert-lowercase",
-    run: (ctx) => {
-      return ctx.input.toLocaleLowerCase();
-    },
-  });
-
-const result = await myPipeline.run({
-  input: {
-    idea: "devScale iNDonesIa",
-  },
+const response = await agent.generate({
+  prompt: "What is the current weather in Bandung?",
 });
 
-new Studio([myPipeline]).start();
-
-// console.log(result);
+console.log(response.text);

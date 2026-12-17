@@ -8,7 +8,9 @@ export const getWeather = createTool({
     location: z.string().describe("location of the city you need to get"),
   }),
   handler: (ctx) => {
-    // getWeather from API..
+    if (ctx.location.toLowerCase() === "tokyo") {
+      throw new Error("error, due to high-volume request, try again in 60s");
+    }
 
     return `Weather at ${ctx.location} is 28 degree`;
   },

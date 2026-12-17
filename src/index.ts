@@ -11,7 +11,7 @@ const agent = new Agent({
 });
 
 const response = await agent.generate({
-  prompt: "What is the current weather in Bandung?",
+  prompt: "What is the current weather in Tokyo?",
 });
 
 console.log(response.text);

@@ -31,3 +31,20 @@ export function getWeatherTool(user: User) {
 
   return getWeather;
 }
+
+export const refundOrder = createTool({
+  name: "refund_order",
+  description: "Use this tool when user asking about refund",
+  inputSchema: z.object({
+    orderId: z.string().describe("Id of the order"),
+    amount: z.number(),
+  }),
+  requiresApproval: true,
+  handler: (ctx) => {
+    // -> create helpdesk ticket in our system
+    // if (ctx.amount > 10) {
+    //   return `Your request amount is more than $10, and we will handsoff to our administrator`;
+    // }
+    return `Thank you, your order with ID: ${ctx.orderId} has been refunded`;
+  },
+});

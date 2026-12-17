@@ -1,6 +1,7 @@
 import { Agent } from "@anvia/core";
 import { getModel } from "./models";
-import { getWeatherTool, type User } from "./tools";
+import { getWeatherTool, refundOrder, type User } from "./tools";
+import { confirm } from "@inquirer/prompts";
 
 const dbUser: User = {
   id: "1",
@@ -15,11 +16,30 @@ const agent = new Agent({
   model: getModel(),
   instructions: "You are a helpful assistant",
   maxTurns: 10,
-  tools: [getWeather],
+  tools: [refundOrder],
 });
 
-const response = await agent.generate({
-  prompt: "What is the current weather in Tokyo?",
+let response = await agent.generate({
+  // prompt: "What is the current weather in Tokyo?",
+  prompt: "Please refund my order ID123, $5",
 });
 
-console.log(response.text);
+while (
+  response.type === "interaction" &&
+  response.interaction.type === "tool-approval"
+) {
+  const tool = response.interaction;
+  // handle interaksi dari tool
+  const approved = await confirm({
+    message: `Agent wanted to call tool ${tool.toolName} approved?`,
+  });
+
+  response = await agent.generate({
+    continuation: response.continuation,
+    response: { type: "tool-approval", approved },
+  });
+}
+
+if (response.type === "response") {
+  console.log(response.text);
+}

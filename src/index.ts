@@ -42,6 +42,7 @@ try {
       name: "chat-agent",
       sessionId: SESSION_ID,
       userId: USER_ID,
+      tags: ["with-redaction"],
     },
   });
 

@@ -7,4 +7,6 @@ export const lens = new LensClient({
 
 export const tracing = lens.observer({
   captureMode: "full",
+  redactInputs: true,
+  redactOutputs: true,
 });

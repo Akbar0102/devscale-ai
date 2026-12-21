@@ -2,6 +2,8 @@ import { Agent } from "@anvia/core";
 import { getModel } from "./models";
 import { getWeatherTool, refundOrder, type User } from "./tools";
 import { confirm } from "@inquirer/prompts";
+import { createLoggerObserver } from "@anvia/logger";
+import { fileLogger } from "./logger";
 
 const dbUser: User = {
   id: "1",
@@ -17,6 +19,11 @@ const agent = new Agent({
   instructions: "You are a helpful assistant",
   maxTurns: 10,
   tools: [refundOrder],
+  observability: {
+    observers: {
+      file: createLoggerObserver({ logger: fileLogger }),
+    },
+  },
 });
 
 let response = await agent.generate({

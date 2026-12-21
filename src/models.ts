@@ -9,6 +9,9 @@ if (!baseUrl || !apiKey) {
 
 const client = new OpenAIClient({ baseUrl, apiKey });
 
+// list model
+// const models = await client.listModels();
+
 export function getModel(modelId?: string) {
   const model = client.completionModel({
     modelId: modelId ?? "gpt-6-luna",

@@ -1,69 +1,78 @@
-import { Agent } from "@anvia/core";
-import { getModel } from "./models";
-import { getWeatherTool, refundOrder, type User } from "./tools";
 import { confirm } from "@inquirer/prompts";
-import { createLoggerObserver } from "@anvia/logger";
-import { fileLogger } from "./logger";
-import { lens, tracing } from "./lens";
+import { dataAgent } from "./data-agent";
+import { lens } from "./lens";
 
-const dbUser: User = {
-  id: "1",
-  email: "hello1@anvia.dev",
-  role: "member",
+const prompt =
+  Bun.argv.slice(2).join(" ") ||
+  "Bandingkan omzet dan target Jakarta, Bandung, Surabaya. Lalu ubah target Surabaya jadi 160000";
+
+const runSettings = {
+  toolConcurrency: 3,
+  trace: {
+    name: "data-chat",
+    sessionId: crypto.randomUUID(),
+    userId: "user123",
+    tags: ["assignment-2", "data-agent"],
+    version: "v1",
+  },
 };
 
-const getWeather = getWeatherTool(dbUser);
+async function printStream(stream: ReturnType<typeof dataAgent.stream>) {
+  for await (const event of stream) {
+    if (event.type === "tool_call") {
+      const { toolName, input } = event.toolCall;
+      console.log(`-> call ${toolName}`, JSON.stringify(input));
+    } else if (event.type === "tool_result") {
+      console.log(`<- result ${event.toolName}`);
+    } else if (event.type === "text_delta") {
+      process.stdout.write(event.delta);
+    }
+  }
 
-const agent = new Agent({
-  id: "my-assistant",
-  model: getModel(),
-  instructions: "You are a helpful assistant",
-  maxTurns: 10,
-  tools: [getWeather],
-  controls: {
-    reasoningEffort: "low",
-  },
-  observability: {
-    observers: {
-      file: createLoggerObserver({ logger: fileLogger }),
-      lens: tracing,
-    },
-  },
-});
-
-const SESSION_ID = "test123";
-const USER_ID = "user1";
+  console.log();
+  return stream.result;
+}
 
 try {
-  let response = await agent.generate({
-    prompt: "What is the current weather in Surabaya? It is good for swimming?",
-    // prompt: "Please refund my order ID123, $5",
-    trace: {
-      name: "chat-agent",
-      sessionId: SESSION_ID,
-      userId: USER_ID,
-      tags: ["with-redaction"],
-    },
-  });
+  console.log("🧑", prompt);
+  let response = await printStream(
+    dataAgent.stream({ prompt, ...runSettings }),
+  );
+  let totalTokens = response.usage.totalTokens;
 
   while (
     response.type === "interaction" &&
     response.interaction.type === "tool-approval"
   ) {
     const tool = response.interaction;
-    // handle interaksi dari tool
     const approved = await confirm({
-      message: `Agent wanted to call tool ${tool.toolName} approved?`,
+      message: `Agent akan menggunakan tool ${tool.toolName} ${JSON.stringify(tool.input)} setujui?`,
     });
 
-    response = await agent.generate({
-      continuation: response.continuation,
-      response: { type: "tool-approval", approved },
-    });
+    response = await printStream(
+      dataAgent.stream({
+        continuation: response.continuation,
+        response: { type: "tool-approval", approved },
+        ...runSettings,
+      }),
+    );
+
+    totalTokens += response.usage.totalTokens;
   }
 
-  if (response.type === "response") {
-    console.log(response.text);
+  console.log("tokens: ", totalTokens);
+
+  const traceId = response.trace?.traceId;
+  if (traceId) {
+    const helpful = await confirm({ message: "Apakah jawaban membantu?" });
+    await lens.score({
+      traceId,
+      name: "user-feedback",
+      value: helpful ? 1 : 0,
+      dataType: "BOOLEAN",
+      source: "end_user",
+    });
+    console.log("traceId: ", traceId);
   }
 
   await lens.flush();

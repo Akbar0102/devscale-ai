@@ -8,15 +8,17 @@ if (!baseUrl || !apiKey) {
 }
 
 const client = new OpenAIClient({ baseUrl, apiKey });
+const ALLOWED_MODELS = ["deepseek-v4.1-flash-1017", "gpt-6-luna"] as const;
 
-// list model
-// const models = await client.listModels();
+export async function getModel(modelId: string) {
+  const allowed = ALLOWED_MODELS.find((id) => id === modelId);
+  if (!allowed) throw new Error(`Model not allowed: ${modelId}`);
 
-export function getModel(modelId?: string) {
-  const model = client.completionModel({
-    modelId: modelId ?? "gpt-6-luna",
-    api: "chat",
-  });
+  const models = await client.listModels();
+  console.log("models:", models.data.map((m) => m.id).join(", "));
+  if (!models.data.some((m) => m.id === allowed)) {
+    throw new Error(`Model not available on endpoint: ${allowed}`);
+  }
 
-  return model;
+  return client.completionModel({ modelId: allowed, api: "responses" });
 }

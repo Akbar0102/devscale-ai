@@ -10,3 +10,5 @@ export const tracing = lens.observer({
   redactInputs: true,
   redactOutputs: true,
 });
+
+export const safeTracing = lens.observer({ captureMode: "safe" });

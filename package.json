@@ -5,7 +5,8 @@
   "private": true,
   "scripts": {
     "typecheck": "bun check",
-    "prompt-chaining": "bun run src/prompt-chaining.ts"
+    "data-chat": "bun run src/data-chat.ts",
+    "benchmark": "bun run src/benchmark.ts"
   },
   "devDependencies": {
     "@types/bun": "latest"

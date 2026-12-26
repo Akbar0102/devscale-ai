@@ -1,4 +1,5 @@
 import { OpenAIClient } from "@anvia/openai";
+import { GeminiClient } from "@anvia/gemini";
 
 const baseUrl = Bun.env.OPENAI_BASE_URL;
 const apiKey = Bun.env.OPENAI_API_KEY;
@@ -21,4 +22,13 @@ export async function getModel(modelId: string) {
   }
 
   return client.completionModel({ modelId: allowed, api: "responses" });
+}
+
+export function getGeminiModel() {
+  const apiKey = Bun.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY is empty");
+
+  return new GeminiClient({ apiKey }).completionModel({
+    modelId: "gemini-3.5-flash-lite",
+  });
 }

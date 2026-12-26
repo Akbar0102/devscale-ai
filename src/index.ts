@@ -35,9 +35,10 @@ async function printStream(stream: ReturnType<typeof dataAgent.stream>) {
 
 try {
   console.log("🧑", prompt);
-  let response = await printStream(
-    dataAgent.stream({ prompt, ...runSettings }),
-  );
+  // let response = await printStream(
+  //   dataAgent.stream({ prompt, ...runSettings }),
+  // );
+  let response = await dataAgent.generate({ prompt, ...runSettings });
   let totalTokens = response.usage.totalTokens;
 
   while (
@@ -49,17 +50,16 @@ try {
       message: `Agent akan menggunakan tool ${tool.toolName} ${JSON.stringify(tool.input)} setujui?`,
     });
 
-    response = await printStream(
-      dataAgent.stream({
-        continuation: response.continuation,
-        response: { type: "tool-approval", approved },
-        ...runSettings,
-      }),
-    );
+    response = await dataAgent.generate({
+      continuation: response.continuation,
+      response: { type: "tool-approval", approved },
+      ...runSettings,
+    });
 
     totalTokens += response.usage.totalTokens;
   }
 
+  console.log(response.text);
   console.log("tokens: ", totalTokens);
 
   const traceId = response.trace?.traceId;

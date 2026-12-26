@@ -1,14 +1,15 @@
 import { Agent } from "@anvia/core";
-import { getModel } from "./models";
+import { getGeminiModel, getModel } from "./models";
 import { confirm } from "@inquirer/prompts";
 import { createLoggerObserver } from "@anvia/logger";
 import { fileLogger } from "./logger";
-import { lens, safeTracing } from "./lens";
+import { lens, safeTracing, tracing } from "./lens";
 import { getSales, getTarget, updateTarget } from "./tools";
 
 export const dataAgent = new Agent({
   id: "data-agent",
-  model: await getModel(Bun.env.MODEL_ID ?? "gpt-6-luna"),
+  // model: await getModel(Bun.env.MODEL_ID ?? "gpt-6-luna"),
+  model: getGeminiModel(),
   instructions: `Kamu analis data penjualan. Jawab singkat dalam bahasa Indonesia.
   Selalu ambil angka dari tool, jangan menebak. Panggil semua lookup yang dibutuhkan sekaligus dalam satu giliran.
   Kalau user minta mengubah target, langsung panggil update_target; sistem yang akan meminta approval.`,
@@ -20,7 +21,7 @@ export const dataAgent = new Agent({
   observability: {
     observers: {
       file: createLoggerObserver({ logger: fileLogger }),
-      lens: safeTracing,
+      lens: tracing,
     },
     primaryTrace: "lens",
   },

@@ -1,5 +1,5 @@
 import { Agent } from "@anvia/core";
-import { getModel } from "./models";
+import { getGeminiModel, getModel } from "./models";
 import { getWeatherTool, refundOrder, type User } from "./tools";
 import { confirm } from "@inquirer/prompts";
 import { createLoggerObserver } from "@anvia/logger";
@@ -16,12 +16,12 @@ const getWeather = getWeatherTool(dbUser);
 
 const agent = new Agent({
   id: "my-assistant",
-  model: getModel(),
+  model: getGeminiModel(),
   instructions: "You are a helpful assistant",
   maxTurns: 10,
   tools: [getWeather],
   controls: {
-    reasoningEffort: "low",
+    // reasoningEffort: "low",
   },
   observability: {
     observers: {
